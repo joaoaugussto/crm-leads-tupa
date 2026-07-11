@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel de Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15181D;
+    --surface:#1E222A;
+    --surface-2:#262B34;
+    --paper:#ECE8DE;
+    --paper-dim:#A9A69C;
+    --line:#31363F;
+    --quente:#E6572E;
+    --morno:#D6A419;
+    --frio:#3E7CA6;
+    --perdido:#5B6270;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:980px;margin:0 auto;padding:28px 20px 60px;}
+
+  header.top{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    flex-wrap:wrap;gap:16px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;margin-bottom:20px;
+  }
+  header.top h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  header.top p{margin:0;color:var(--paper-dim);font-size:13px;}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    padding:6px 10px;
+    border-radius:6px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    display:flex;align-items:center;gap:6px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+  .dot.quente{background:var(--quente);}
+  .dot.morno{background:var(--morno);}
+  .dot.frio{background:var(--frio);}
+  .dot.perdido{background:var(--perdido);}
+
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    margin-bottom:18px;
+  }
+  select,input[type=text],input[type=search]{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--paper);
+    padding:8px 10px;
+    border-radius:6px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;
+  }
+  input[type=search]{flex:1;min-width:160px;}
+  .btn{
+    background:var(--paper);
+    color:var(--ink);
+    border:none;
+    padding:9px 16px;
+    border-radius:6px;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    font-family:'IBM Plex Sans',sans-serif;
+  }
+  .btn:hover{opacity:0.88;}
+  .btn.ghost{
+    background:transparent;
+    color:var(--paper-dim);
+    border:1px solid var(--line);
+    font-weight:500;
+  }
+  .btn.danger{color:var(--quente);}
+  .btn.small{padding:5px 10px;font-size:12px;}
+
+  .today-toggle{
+    display:flex;align-items:center;gap:6px;
+    font-size:12px;color:var(--paper-dim);
+    cursor:pointer;user-select:none;
+    padding:8px 10px;border:1px solid var(--line);border-radius:6px;
+  }
+  .today-toggle.active{color:var(--morno);border-color:var(--morno);}
+
+  .list{display:flex;flex-direction:column;gap:10px;}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-left:4px solid var(--perdido);
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .card.quente{border-left-color:var(--quente);}
+  .card.morno{border-left-color:var(--morno);}
+  .card.frio{border-left-color:var(--frio);}
+  .card.perdido{border-left-color:var(--perdido);opacity:0.6;}
+
+  .card-head{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    gap:12px;flex-wrap:wrap;
+  }
+  .card-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .card-title h3{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:17px;margin:0;
+  }
+  .tag{
+    font-size:11px;color:var(--paper-dim);
+    border:1px solid var(--line);
+    padding:2px 7px;border-radius:20px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .card-actions{display:flex;gap:6px;}
+
+  .card-meta{
+    display:flex;flex-wrap:wrap;gap:14px;
+    margin-top:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:var(--paper-dim);
+  }
+  .badge{
+    font-size:11px;padding:2px 7px;border-radius:4px;
+    font-family:'IBM Plex Sans',sans-serif;
+  }
+  .badge.no{background:rgba(230,87,46,0.15);color:var(--quente);}
+  .badge.yes{background:rgba(62,124,166,0.15);color:var(--frio);}
+
+  .card-status-row{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+    flex-wrap:wrap;gap:8px;
+  }
+  .status-pill{
+    font-size:12px;font-weight:500;
+    padding:4px 10px;border-radius:20px;
+    background:var(--surface-2);
+  }
+  .next-action{
+    font-size:12px;color:var(--paper-dim);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .next-action b{color:var(--paper);font-weight:500;}
+  .obs{margin-top:8px;font-size:13px;color:var(--paper-dim);line-height:1.4;}
+
+  .empty{
+    text-align:center;padding:60px 20px;color:var(--paper-dim);
+    border:1px dashed var(--line);border-radius:8px;
+  }
+  .empty h3{font-family:'Fraunces',serif;color:var(--paper);font-weight:600;}
+
+  .morno-flag{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;color:var(--morno);
+    border:1px solid rgba(214,164,25,0.4);
+    padding:2px 8px;border-radius:20px;
+    margin-left:6px;
+  }
+
+  /* modal */
+  .overlay{
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,0.6);
+    align-items:flex-start;justify-content:center;
+    padding:40px 16px;overflow-y:auto;z-index:10;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+    width:100%;max-width:520px;
+  }
+  .modal h2{
+    font-family:'Fraunces',serif;font-weight:600;
+    margin:0 0 16px;font-size:20px;
+  }
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;font-size:11px;color:var(--paper-dim);
+    margin-bottom:5px;text-transform:uppercase;letter-spacing:0.03em;
+  }
+  .field select,.field input,.field textarea{
+    width:100%;
+  }
+  .field textarea{
+    background:var(--surface);border:1px solid var(--line);color:var(--paper);
+    border-radius:6px;padding:8px 10px;font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;resize:vertical;min-height:60px;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .modal-actions{
+    display:flex;justify-content:flex-end;gap:8px;margin-top:18px;
+  }
+  .toggle-row{display:flex;gap:16px;margin-top:2px;}
+  .toggle-row label{
+    display:flex;align-items:center;gap:6px;font-size:12px;color:var(--paper);
+    text-transform:none;
+  }
+
+  .footer-note{
+    margin-top:24px;font-size:11px;color:var(--paper-dim);
+    text-align:center;
+  }
+  .footer-note button{
+    background:none;border:none;color:var(--paper-dim);
+    text-decoration:underline;cursor:pointer;font-size:11px;padding:0;
+  }
+  @media(max-width:560px){
+    .row2,.row3{grid-template-columns:1fr;}
+  }
+
+  /* compactador */
+  .compactor-block{
+    margin-top:22px;padding-top:18px;border-top:1px solid var(--line);
+  }
+  .compactor-block h3{
+    font-family:'Fraunces',serif;font-weight:600;font-size:15px;margin-bottom:4px;
+  }
+  .compactor-block .hint{font-size:11.5px;color:var(--paper-dim);margin-bottom:10px;line-height:1.4;}
+  .compactor-block textarea{min-height:90px;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .compact-btn{
+    width:100%;background:var(--morno);color:var(--ink);border:none;
+    padding:10px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;margin-top:4px;
+  }
+  .compact-btn:disabled{opacity:0.5;cursor:wait;}
+  .compact-result{
+    margin-top:12px;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:6px;padding:12px;
+  }
+  .compact-result textarea{
+    width:100%;min-height:220px;background:var(--ink);color:var(--paper);
+    border:1px solid var(--line);border-radius:6px;padding:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.5;
+  }
+  .compact-result-actions{display:flex;gap:8px;margin-top:8px;}
+  .compact-error{color:var(--quente);font-size:12px;margin-top:8px;}
+  .photo-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .photo-thumb{position:relative;width:70px;height:70px;border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-thumb button{
+    position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;
+    background:rgba(0,0,0,0.7);color:#fff;border:none;font-size:11px;line-height:1;cursor:pointer;
+  }
+  input[type=file]{
+    background:var(--surface);border:1px solid var(--line);color:var(--paper-dim);
+    padding:8px;border-radius:6px;font-size:12px;width:100%;
+  }
+
+  /* tabs */
+  .tabnav{display:flex;gap:8px;margin-bottom:22px;border-bottom:1px solid var(--line);}
+  .tabbtn{
+    background:none;border:none;color:var(--paper-dim);
+    font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;
+    padding:10px 4px;cursor:pointer;border-bottom:2px solid transparent;
+    margin-right:14px;
+  }
+  .tabbtn.active{color:var(--paper);border-bottom-color:var(--morno);}
+
+  /* scripts */
+  .script-nav{display:flex;gap:8px;margin-bottom:20px;}
+  .script-nav button{
+    background:var(--surface);color:var(--paper-dim);
+    border:1px solid var(--line);padding:7px 14px;border-radius:20px;
+    font-size:12px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;
+  }
+  .script-nav button.active{color:var(--ink);background:var(--paper);border-color:var(--paper);}
+  .script-panel{display:none;}
+  .script-panel.active{display:block;}
+  .script-edit-area{
+    width:100%;min-height:60vh;background:var(--surface);color:var(--paper);
+    border:1px solid var(--line);border-radius:8px;padding:16px;
+    font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;resize:vertical;
+  }
+  .script-save-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .script-save-feedback{font-size:12px;color:#8FBF7A;}
+  .script-intro{color:var(--paper-dim);font-size:13px;margin-bottom:20px;line-height:1.5;}
+  .script-intro b{color:var(--paper);}
+  .script-section h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:18px;
+    margin:30px 0 12px;padding-top:16px;border-top:1px solid var(--line);
+  }
+  .script-section:first-of-type h2{border-top:none;padding-top:0;margin-top:0;}
+  .step{margin-bottom:14px;}
+  .say{
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--frio);
+    border-radius:6px;padding:10px 12px;margin:6px 0;font-size:13px;line-height:1.5;
+  }
+  .say.warn{border-left-color:var(--quente);}
+  .cue{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:0.03em;color:var(--paper-dim);margin:10px 0 2px;
+  }
+  .note{font-size:12px;color:var(--morno);font-style:italic;margin:4px 0 10px;}
+  .segment-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 20px;}
+  .segment-card{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px;font-size:12.5px;line-height:1.5;
+  }
+  .segment-card b{color:var(--morno);display:block;margin-bottom:4px;font-size:12px;}
+  @media(max-width:560px){.segment-grid{grid-template-columns:1fr;}}
+
+  /* gerador */
+  .gen-grid{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start;}
+  .gen-form{
+    background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    padding:18px;max-height:calc(100vh - 160px);overflow-y:auto;position:sticky;top:80px;
+  }
+  .gen-form h3{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin:18px 0 8px;}
+  .gen-form h3:first-child{margin-top:0;}
+  .repeat-row{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:6px;
+    padding:10px;margin-bottom:8px;position:relative;
+  }
+  .repeat-row .rm{
+    position:absolute;top:6px;right:6px;background:none;border:none;color:var(--quente);
+    cursor:pointer;font-size:11px;
+  }
+  .add-row-btn{
+    width:100%;background:none;border:1px dashed var(--line);color:var(--paper-dim);
+    padding:8px;border-radius:6px;font-size:12px;cursor:pointer;margin-bottom:14px;
+  }
+  .gen-preview{
+    background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    overflow:hidden;
+  }
+  .gen-preview iframe{width:100%;height:calc(100vh - 220px);min-height:500px;border:none;background:#fff;}
+  .gen-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .oab-warning{
+    font-size:11.5px;color:var(--quente);background:rgba(230,87,46,0.1);
+    border:1px solid rgba(230,87,46,0.3);border-radius:6px;padding:8px 10px;margin-bottom:10px;
+  }
+  @media(max-width:900px){
+    .gen-grid{grid-template-columns:1fr;}
+    .gen-form{position:static;max-height:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Painel de Leads</h1>
+      <p id="subtitle">carregando...</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="tabnav">
+    <button class="tabbtn active" id="tabLeadsBtn" onclick="switchView('leads')">Leads</button>
+    <button class="tabbtn" id="tabScriptsBtn" onclick="switchView('scripts')">Scripts</button>
+  </div>
+
+  <div id="viewLeads">
+  <div class="toolbar">
+    <button class="btn" onclick="openModal()">+ Novo lead</button>
+    <select id="fSegmento" onchange="render()">
+      <option value="">Todo segmento</option>
+      <option>Restaurante</option>
+      <option>Autopeças</option>
+      <option>Dentista</option>
+      <option>Advogado</option>
+      <option>Outro</option>
+    </select>
+    <select id="fStatus" onchange="render()">
+      <option value="">Todo status</option>
+      <option>Novo</option>
+      <option>Visitado</option>
+      <option>Vídeo enviado</option>
+      <option>Não respondeu</option>
+      <option>Interessado</option>
+      <option>Proposta enviada</option>
+      <option>Cliente</option>
+    </select>
+    <select id="fCategoria" onchange="render()">
+      <option value="">Toda categoria</option>
+      <option>Quente</option>
+      <option>Morno</option>
+      <option>Frio</option>
+      <option>Perdido</option>
+    </select>
+    <div class="today-toggle" id="todayToggle" onclick="toggleToday()">📅 vencidos / pra hoje</div>
+    <input type="search" id="fBusca" placeholder="Buscar empresa..." oninput="render()">
+  </div>
+
+  <div class="list" id="list"></div>
+  </div>
+
+  <div id="viewScripts" style="display:none">
+    <div class="script-nav">
+      <button class="active" id="scLigacaoBtn" onclick="switchScript('ligacao')">Ligação</button>
+      <button id="scPresencialBtn" onclick="switchScript('presencial')">Presencial</button>
+      <button id="scWhatsBtn" onclick="switchScript('whats')">WhatsApp</button>
+    </div>
+    <p class="script-intro">Edita à vontade, é seu script de verdade agora. Muda a abordagem quando descobrir algo melhor, o botão salvar guarda direto aqui, sem precisar mexer em código.</p>
+
+    <div class="script-panel active" id="scLigacao">
+      <textarea class="script-edit-area" id="scriptLigacaoText"></textarea>
+      <div class="script-save-row">
+        <button class="btn small" onclick="saveScript('ligacao')">Salvar script de ligação</button>
+        <span class="script-save-feedback" id="feedbackLigacao"></span>
+      </div>
+    </div>
+
+    <div class="script-panel" id="scPresencial">
+      <textarea class="script-edit-area" id="scriptPresencialText"></textarea>
+      <div class="script-save-row">
+        <button class="btn small" onclick="saveScript('presencial')">Salvar script presencial</button>
+        <span class="script-save-feedback" id="feedbackPresencial"></span>
+      </div>
+    </div>
+
+    <div class="script-panel" id="scWhats">
+      <textarea class="script-edit-area" id="scriptWhatsText"></textarea>
+      <div class="script-save-row">
+        <button class="btn small" onclick="saveScript('whats')">Salvar script de WhatsApp</button>
+        <span class="script-save-feedback" id="feedbackWhats"></span>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="footer-note">
+    dados salvos no banco, compartilhados entre você e seu sócio · <button onclick="clearAll()">limpar tudo</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Novo lead</h2>
+    <input type="hidden" id="editId">
+    <div class="field">
+      <label>Empresa</label>
+      <input type="text" id="fdEmpresa" placeholder="Nome da empresa">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Segmento</label>
+        <select id="fdSegmento">
+          <option>Restaurante</option>
+          <option>Autopeças</option>
+          <option>Dentista</option>
+          <option>Advogado</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Telefone / WhatsApp</label>
+        <input type="text" id="fdTelefone" placeholder="(17) 9....">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Endereço</label>
+        <input type="text" id="fdEndereco" placeholder="Rua, número">
+      </div>
+      <div class="field">
+        <label>Bairro</label>
+        <input type="text" id="fdBairro" placeholder="Bairro">
+      </div>
+    </div>
+    <div class="field">
+      <label>Presença digital</label>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="fdTemSite"> Tem site próprio</label>
+        <label><input type="checkbox" id="fdInstaAtivo"> Instagram ativo</label>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Nota Google</label>
+        <input type="text" id="fdNota" placeholder="ex: 4.3 (120)">
+      </div>
+      <div class="field">
+        <label>Categoria</label>
+        <select id="fdCategoria">
+          <option>Quente</option>
+          <option selected>Morno</option>
+          <option>Frio</option>
+          <option>Perdido</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Status</label>
+        <select id="fdStatus" onchange="autoFillAction()">
+          <option>Novo</option>
+          <option>Visitado</option>
+          <option>Vídeo enviado</option>
+          <option>Não respondeu</option>
+          <option>Interessado</option>
+          <option>Proposta enviada</option>
+          <option>Cliente</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Próxima ação</label>
+        <input type="text" id="fdAcao" placeholder="preenchido automático">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Data do contato</label>
+        <input type="text" id="fdDataContato" placeholder="AAAA-MM-DD">
+      </div>
+      <div class="field">
+        <label>Próximo contato</label>
+        <input type="text" id="fdProximoContato" placeholder="AAAA-MM-DD">
+      </div>
+    </div>
+    <div class="field">
+      <label>Observações</label>
+      <textarea id="fdObs" placeholder="O que você descobriu pesquisando..."></textarea>
+    </div>
+
+    <div class="compactor-block">
+      <h3>Compactador de informações</h3>
+      <p class="hint">Cola aqui tudo que você copiou do Google Maps (descrição, avaliações, horário, faixa de preço), o que seu sócio descobriu, e sobe até 4 fotos. O botão organiza tudo num dossiê limpo, sem tentar escrever o prompt final, isso a gente monta juntos numa conversa depois, aí eu já pesquiso landing pages reais de outros negócios do mesmo nicho pra garantir que não saia genérico.</p>
+      <div class="field">
+        <label>Dump do Google Maps</label>
+        <textarea id="fdRawDump" placeholder="Cola aqui tudo que copiar do Google Maps..."></textarea>
+      </div>
+      <div class="field">
+        <label>Notas do sócio</label>
+        <textarea id="fdSocioNotes" placeholder="O que o sócio descobriu visitando ou pesquisando..."></textarea>
+      </div>
+      <div class="field">
+        <label>Fotos (Google Maps, Instagram etc.) — até 4</label>
+        <input type="file" id="fdPhotosInput" accept="image/*" multiple onchange="handlePhotoSelect(event)">
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+      <button class="compact-btn" id="compactBtn" onclick="compactarInfo()">Organizar informações</button>
+      <div id="compactError" class="compact-error" style="display:none;"></div>
+      <div class="compact-result" id="compactResult" style="display:none;">
+        <textarea id="compactOutput" readonly></textarea>
+        <div class="compact-result-actions">
+          <button class="btn small" onclick="copyGeneratedPrompt()">Copiar dossiê</button>
+          <span id="copyFeedback" style="font-size:11px;color:var(--paper-dim);align-self:center;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn" onclick="saveLead()">Salvar lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.storage = {
+  async get(key){
+    const r = await fetch('/api/kv?key=' + encodeURIComponent(key));
+    if(r.status === 404) throw new Error('chave não encontrada');
+    if(!r.ok) throw new Error('erro ao ler do banco');
+    return await r.json();
+  },
+  async set(key, value){
+    const r = await fetch('/api/kv', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({key, value})
+    });
+    if(!r.ok) return null;
+    return await r.json();
+  },
+  async delete(key){
+    const r = await fetch('/api/kv?key=' + encodeURIComponent(key), {method:'DELETE'});
+    if(!r.ok) return null;
+    return await r.json();
+  },
+  async list(prefix){
+    const r = await fetch('/api/kv?prefix=' + encodeURIComponent(prefix||''));
+    if(!r.ok) return null;
+    return await r.json();
+  }
+};
+const NEXT_ACTION = {
+  "Novo":"Primeira abordagem",
+  "Visitado":"Enviar vídeo",
+  "Vídeo enviado":"Ligar em 2 dias",
+  "Não respondeu":"Nova visita em 5 dias",
+  "Interessado":"Demonstração",
+  "Proposta enviada":"Follow-up em 3 dias",
+  "Cliente":"Pós-venda"
+};
+
+const SEED = [];
+
+let leads = [];
+let showTodayOnly = false;
+
+async function loadLeads(){
+  try{
+    const res = await window.storage.get('leads', false);
+    leads = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    leads = [];
+  }
+  if(leads.length === 0){
+    leads = SEED;
+    await persist();
+  }
+  render();
+}
+
+async function persist(){
+  try{
+    await window.storage.set('leads', JSON.stringify(leads), false);
+  }catch(e){
+    console.error('Falha ao salvar', e);
+  }
+}
+
+async function openModal(lead){
+  document.getElementById('overlay').classList.add('open');
+  if(lead){
+    document.getElementById('modalTitle').textContent = 'Editar lead';
+    document.getElementById('editId').value = lead.id;
+    document.getElementById('fdEmpresa').value = lead.empresa;
+    document.getElementById('fdSegmento').value = lead.segmento;
+    document.getElementById('fdTelefone').value = lead.telefone;
+    document.getElementById('fdEndereco').value = lead.endereco;
+    document.getElementById('fdBairro').value = lead.bairro;
+    document.getElementById('fdTemSite').checked = lead.temSite;
+    document.getElementById('fdInstaAtivo').checked = lead.instaAtivo;
+    document.getElementById('fdNota').value = lead.nota;
+    document.getElementById('fdCategoria').value = lead.categoria;
+    document.getElementById('fdStatus').value = lead.status;
+    document.getElementById('fdAcao').value = lead.acao;
+    document.getElementById('fdDataContato').value = lead.dataContato;
+    document.getElementById('fdProximoContato').value = lead.proximoContato;
+    document.getElementById('fdObs').value = lead.obs;
+    document.getElementById('fdRawDump').value = lead.rawDump || '';
+    document.getElementById('fdSocioNotes').value = lead.socioNotes || '';
+    resetCompactUI();
+    if(lead.dossie){
+      document.getElementById('compactOutput').value = lead.dossie;
+      document.getElementById('compactResult').style.display = 'block';
+    }
+    await loadPhotosForLead(lead.id);
+  }else{
+    document.getElementById('modalTitle').textContent = 'Novo lead';
+    document.getElementById('editId').value = '';
+    ['fdEmpresa','fdTelefone','fdEndereco','fdBairro','fdNota','fdDataContato','fdProximoContato','fdObs','fdRawDump','fdSocioNotes'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('fdTemSite').checked = false;
+    document.getElementById('fdInstaAtivo').checked = false;
+    document.getElementById('fdCategoria').value = 'Morno';
+    document.getElementById('fdStatus').value = 'Novo';
+    document.getElementById('fdAcao').value = NEXT_ACTION['Novo'];
+    resetCompactUI();
+    await loadPhotosForLead(null);
+  }
+}
+function resetCompactUI(){
+  document.getElementById('compactResult').style.display = 'none';
+  document.getElementById('compactOutput').value = '';
+  document.getElementById('compactError').style.display = 'none';
+  document.getElementById('copyFeedback').textContent = '';
+  const btn = document.getElementById('compactBtn');
+  btn.disabled = false;
+  btn.textContent = 'Organizar informações';
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+function autoFillAction(){
+  const s = document.getElementById('fdStatus').value;
+  document.getElementById('fdAcao').value = NEXT_ACTION[s] || '';
+}
+
+async function saveLead(){
+  const id = document.getElementById('editId').value || String(Date.now());
+  const empresa = document.getElementById('fdEmpresa').value.trim();
+  if(!empresa){ alert('Coloca o nome da empresa'); return; }
+  const lead = {
+    id,
+    empresa,
+    segmento: document.getElementById('fdSegmento').value,
+    telefone: document.getElementById('fdTelefone').value.trim(),
+    endereco: document.getElementById('fdEndereco').value.trim(),
+    bairro: document.getElementById('fdBairro').value.trim(),
+    temSite: document.getElementById('fdTemSite').checked,
+    instaAtivo: document.getElementById('fdInstaAtivo').checked,
+    nota: document.getElementById('fdNota').value.trim(),
+    categoria: document.getElementById('fdCategoria').value,
+    status: document.getElementById('fdStatus').value,
+    acao: document.getElementById('fdAcao').value.trim(),
+    dataContato: document.getElementById('fdDataContato').value.trim(),
+    proximoContato: document.getElementById('fdProximoContato').value.trim(),
+    obs: document.getElementById('fdObs').value.trim(),
+    rawDump: document.getElementById('fdRawDump').value,
+    socioNotes: document.getElementById('fdSocioNotes').value,
+    dossie: document.getElementById('compactOutput').value || ''
+  };
+  const idx = leads.findIndex(l=>l.id===id);
+  if(idx>=0) leads[idx] = lead; else leads.push(lead);
+  await persist();
+  await persistPhotosForLead(id);
+  closeModal();
+  render();
+}
+
+async function deleteLead(id){
+  if(!confirm('Remover esse lead?')) return;
+  leads = leads.filter(l=>l.id!==id);
+  await persist();
+  try{ await window.storage.delete('photos:'+id, false); }catch(e){}
+  render();
+}
+
+async function clearAll(){
+  if(!confirm('Isso apaga todos os leads salvos. Confirma?')) return;
+  try{
+    const idx = await window.storage.list('photos:', false);
+    if(idx && idx.keys){
+      for(const k of idx.keys){ try{ await window.storage.delete(k, false); }catch(e){} }
+    }
+  }catch(e){}
+  leads = [];
+  await persist();
+  render();
+}
+
+function toggleToday(){
+  showTodayOnly = !showTodayOnly;
+  document.getElementById('todayToggle').classList.toggle('active', showTodayOnly);
+  render();
+}
+
+function isDueToday(dateStr){
+  if(!dateStr) return false;
+  const d = new Date(dateStr);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  d.setHours(0,0,0,0);
+  return d.getTime() <= today.getTime();
+}
+
+function render(){
+  const segF = document.getElementById('fSegmento').value;
+  const statF = document.getElementById('fStatus').value;
+  const catF = document.getElementById('fCategoria').value;
+  const buscaF = document.getElementById('fBusca').value.toLowerCase();
+
+  let filtered = leads.filter(l=>{
+    if(segF && l.segmento!==segF) return false;
+    if(statF && l.status!==statF) return false;
+    if(catF && l.categoria!==catF) return false;
+    if(buscaF && !l.empresa.toLowerCase().includes(buscaF)) return false;
+    if(showTodayOnly && !isDueToday(l.proximoContato)) return false;
+    return true;
+  });
+
+  const counts = {Quente:0,Morno:0,Frio:0,Perdido:0};
+  leads.forEach(l=>{ if(counts[l.categoria]!==undefined) counts[l.categoria]++; });
+  document.getElementById('stats').innerHTML = Object.keys(counts).map(c=>
+    `<span class="stat"><span class="dot ${c.toLowerCase()}"></span>${c} ${counts[c]}</span>`
+  ).join('');
+  document.getElementById('subtitle').textContent = `${leads.length} leads no total · ${filtered.length} na visão atual`;
+
+  const list = document.getElementById('list');
+  if(filtered.length===0){
+    list.innerHTML = `<div class="empty"><h3>Nada por aqui</h3><p>Ajusta o filtro ou cadastra o primeiro lead dessa visão.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(l=>{
+    const catClass = (l.categoria||'').toLowerCase();
+    const mornoFlag = l.categoria==='Morno' ? `<span class="morno-flag">⛏ mina de ouro, não deixa esfriar</span>` : '';
+    const upsell = (l.segmento==='Restaurante' || l.segmento==='Autopeças') ? `<span class="morno-flag" style="color:var(--frio);border-color:rgba(62,124,166,0.4);">⚙ potencial upsell sistema</span>` : '';
+    const promptReady = l.dossie ? `<span class="morno-flag" style="color:#8FBF7A;border-color:rgba(143,191,122,0.4);">✓ dossiê organizado</span>` : '';
+    return `
+    <div class="card ${catClass}">
+      <div class="card-head">
+        <div class="card-title">
+          <h3>${escapeHtml(l.empresa)}</h3>
+          <span class="tag">${escapeHtml(l.segmento||'-')}</span>
+          ${mornoFlag}
+          ${upsell}
+          ${promptReady}
+        </div>
+        <div class="card-actions">
+          <button class="btn ghost small" onclick='editById("${l.id}")'>Editar</button>
+          <button class="btn ghost small danger" onclick="deleteLead('${l.id}')">Excluir</button>
+        </div>
+      </div>
+      <div class="card-meta">
+        ${l.telefone ? `<span>${escapeHtml(l.telefone)}</span>` : ''}
+        ${l.bairro ? `<span>${escapeHtml(l.bairro)}</span>` : ''}
+        <span class="badge ${l.temSite?'yes':'no'}">${l.temSite?'tem site':'sem site'}</span>
+        <span class="badge ${l.instaAtivo?'yes':'no'}">${l.instaAtivo?'insta ativo':'sem insta ativo'}</span>
+        ${l.nota ? `<span>${escapeHtml(l.nota)}</span>` : ''}
+      </div>
+      ${l.obs ? `<div class="obs">${escapeHtml(l.obs)}</div>` : ''}
+      <div class="card-status-row">
+        <span class="status-pill">${escapeHtml(l.status)}</span>
+        <span class="next-action">próxima ação: <b>${escapeHtml(l.acao||'-')}</b>${l.proximoContato ? ' · ' + escapeHtml(l.proximoContato) : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editById(id){
+  const lead = leads.find(l=>l.id===id);
+  if(lead) openModal(lead);
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function switchView(view){
+  document.getElementById('viewLeads').style.display = view==='leads' ? 'block':'none';
+  document.getElementById('viewScripts').style.display = view==='scripts' ? 'block':'none';
+  document.getElementById('tabLeadsBtn').classList.toggle('active', view==='leads');
+  document.getElementById('tabScriptsBtn').classList.toggle('active', view==='scripts');
+}
+
+function switchScript(name){
+  const map = {ligacao:'scLigacao', presencial:'scPresencial', whats:'scWhats'};
+  const btnMap = {ligacao:'scLigacaoBtn', presencial:'scPresencialBtn', whats:'scWhatsBtn'};
+  Object.values(map).forEach(id=>document.getElementById(id).classList.remove('active'));
+  Object.values(btnMap).forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(map[name]).classList.add('active');
+  document.getElementById(btnMap[name]).classList.add('active');
+}
+
+let currentPhotos = [];
+
+function resizeImageFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        let width = img.width, height = img.height;
+        if(width > height && width > maxDim){ height = Math.round(height*(maxDim/width)); width = maxDim; }
+        else if(height > maxDim){ width = Math.round(width*(maxDim/height)); height = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img,0,0,width,height);
+        resolve(canvas.toDataURL('image/jpeg',0.8));
+      };
+      img.onerror = () => reject(new Error('Falha ao ler imagem'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePhotoSelect(event){
+  const remaining = 4 - currentPhotos.length;
+  const files = Array.from(event.target.files).slice(0, Math.max(remaining,0));
+  for(const file of files){
+    try{
+      const dataUrl = await resizeImageFile(file);
+      currentPhotos.push({dataUrl, mediaType:'image/jpeg'});
+    }catch(e){
+      console.error('Falha ao processar foto', e);
+    }
+  }
+  event.target.value = '';
+  renderPhotoGrid();
+}
+
+function renderPhotoGrid(){
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = currentPhotos.map((p,idx)=>
+    `<div class="photo-thumb"><img src="${p.dataUrl}"><button onclick="removePhoto(${idx})" title="remover">×</button></div>`
+  ).join('');
+}
+
+function removePhoto(idx){
+  currentPhotos.splice(idx,1);
+  renderPhotoGrid();
+}
+
+async function loadPhotosForLead(id){
+  if(!id){ currentPhotos = []; renderPhotoGrid(); return; }
+  try{
+    const res = await window.storage.get('photos:'+id, false);
+    currentPhotos = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    currentPhotos = [];
+  }
+  renderPhotoGrid();
+}
+
+async function persistPhotosForLead(id){
+  try{
+    if(currentPhotos.length===0){
+      await window.storage.delete('photos:'+id, false);
+    }else{
+      await window.storage.set('photos:'+id, JSON.stringify(currentPhotos), false);
+    }
+  }catch(e){
+    console.error('Falha ao salvar fotos', e);
+  }
+}
+
+const NICHE_ITEM_LABEL = {
+  'Restaurante': 'CARDÁPIO',
+  'Autopeças': 'SERVIÇOS E PRODUTOS',
+  'Advogado': 'ÁREAS DE ATUAÇÃO',
+  'Dentista': 'ESPECIALIDADES E CONVÊNIOS',
+  'Outro': 'DESTAQUES DO NEGÓCIO'
+};
+
+function avaliarFacilidade(d){
+  let score = 0;
+  const motivos = [];
+
+  if(d.instaAtivo){ score += 1; motivos.push('Instagram ativo (+1): já demonstra algum entendimento de presença digital'); }
+  if(d.temSite){ score += 1; motivos.push('Já tem site (+1): entende o valor, mas pode comparar mais ou já ter fornecedor'); }
+  if(!d.temSite && !d.instaAtivo){ score -= 1; motivos.push('Nenhuma presença digital (-1): pode ser mais tradicional, exige mais explicação'); }
+
+  if(d.categoria === 'Quente'){ score += 2; motivos.push('Categoria Quente (+2)'); }
+  else if(d.categoria === 'Frio'){ score -= 1; motivos.push('Categoria Fria (-1)'); }
+  else if(d.categoria === 'Perdido'){ score -= 3; motivos.push('Categoria Perdido (-3)'); }
+
+  const statusAvancado = ['Interessado','Proposta enviada','Cliente'];
+  if(statusAvancado.includes(d.status)){ score += 2; motivos.push('Status avançado no funil, "' + d.status + '" (+2): sinal comportamental real'); }
+  if(d.status === 'Não respondeu'){ score -= 1; motivos.push('Status "Não respondeu" (-1)'); }
+
+  const notaNum = parseFloat((d.nota||'').replace(',','.'));
+  if(!isNaN(notaNum)){
+    if(notaNum >= 4.3){ score += 1; motivos.push('Nota Google alta, ' + notaNum + ' (+1)'); }
+    else if(notaNum < 3.5){ score -= 1; motivos.push('Nota Google baixa, ' + notaNum + ' (-1)'); }
+  }
+
+  let label = 'MÉDIO';
+  if(score >= 3) label = 'FÁCIL';
+  else if(score <= -2) label = 'DIFÍCIL';
+
+  return {score, label, motivos};
+}
+
+function buildDossieText(d){
+  const itemLabel = NICHE_ITEM_LABEL[d.segmento] || NICHE_ITEM_LABEL['Outro'];
+  const avaliacao = avaliarFacilidade(d);
+
+  const faltando = [];
+  if(!d.telefone) faltando.push('telefone / WhatsApp');
+  if(!d.endereco) faltando.push('endereço');
+  if(!d.rawDump) faltando.push('dump do Google Maps (descrição, avaliações, horário, faixa de preço)');
+  if(!d.socioNotes) faltando.push('notas do sócio');
+  if(d.fotosCount === 0) faltando.push('fotos (fachada, ambiente, produto)');
+  if(!d.nota) faltando.push('nota do Google');
+
+  return `DADOS BÁSICOS
+Nome: ${d.empresa}
+Segmento: ${d.segmento}
+Endereço: ${d.endereco || '(não informado)'}${d.bairro ? ', ' + d.bairro : ''}
+Telefone / WhatsApp: ${d.telefone || '(não informado)'}
+Nota Google: ${d.nota || '(não informado)'}
+Tem site: ${d.temSite ? 'sim' : 'não'}
+Instagram ativo: ${d.instaAtivo ? 'sim' : 'não'}
+
+${itemLabel} / TEXTO BRUTO COLADO DO GOOGLE MAPS
+(procure aqui pratos, serviços, avaliações reais, horário e faixa de preço, foi colado sem edição)
+${d.rawDump || '(nada colado ainda)'}
+
+NOTAS DO SÓCIO
+${d.socioNotes || '(nada colado ainda)'}
+
+FOTOS ANEXADAS
+${d.fotosCount} foto(s) salva(s) no lead. ${d.fotosCount > 0 ? 'Leve elas junto quando for montar o prompt final, tanto na conversa quanto no Lovable.' : 'Nenhuma foto anexada ainda.'}
+
+O QUE AINDA FALTA
+${faltando.length ? faltando.map(f=>'- ' + f).join('\n') : '- nada, informação completa pro que o CRM consegue checar'}
+
+AVALIAÇÃO DO LEAD (lógica por pontuação, não é IA, ajuste os pesos em avaliarFacilidade() se achar necessário)
+Pontuação: ${avaliacao.score}
+Motivos:
+${avaliacao.motivos.length ? avaliacao.motivos.map(m=>'- ' + m).join('\n') : '- nenhum critério pontuado ainda, preenche categoria/status/site/Instagram/nota pra essa avaliação funcionar'}
+Classificação: ${avaliacao.label}
+(Isso é leitura de apoio baseada em regra fixa, não substitui o julgamento de quem tá na rua conversando com o cliente.)`;
+}
+
+function compactarInfo(){
+  const errBox = document.getElementById('compactError');
+  const resultBox = document.getElementById('compactResult');
+  errBox.style.display = 'none';
+
+  const rawDump = document.getElementById('fdRawDump').value.trim();
+  const socioNotes = document.getElementById('fdSocioNotes').value.trim();
+  if(!rawDump && !socioNotes){
+    errBox.textContent = 'Cola pelo menos alguma informação do Google Maps ou do sócio antes de organizar.';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  const d = {
+    empresa: document.getElementById('fdEmpresa').value.trim() || '(nome não informado)',
+    segmento: document.getElementById('fdSegmento').value,
+    endereco: document.getElementById('fdEndereco').value.trim(),
+    bairro: document.getElementById('fdBairro').value.trim(),
+    telefone: document.getElementById('fdTelefone').value.trim(),
+    temSite: document.getElementById('fdTemSite').checked,
+    instaAtivo: document.getElementById('fdInstaAtivo').checked,
+    categoria: document.getElementById('fdCategoria').value,
+    status: document.getElementById('fdStatus').value,
+    nota: document.getElementById('fdNota').value.trim(),
+    rawDump,
+    socioNotes,
+    fotosCount: currentPhotos.length
+  };
+
+  const dossie = buildDossieText(d);
+  document.getElementById('compactOutput').value = dossie;
+  resultBox.style.display = 'block';
+}
+
+async function copyGeneratedPrompt(){
+  const text = document.getElementById('compactOutput').value;
+  const feedback = document.getElementById('copyFeedback');
+  try{
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = 'copiado!';
+  }catch(e){
+    const ta = document.getElementById('compactOutput');
+    ta.removeAttribute('readonly');
+    ta.select();
+    document.execCommand('copy');
+    ta.setAttribute('readonly','true');
+    feedback.textContent = 'copiado!';
+  }
+  setTimeout(()=>{ feedback.textContent=''; }, 2000);
+}
+
+const DEFAULT_SCRIPTS = {
+ligacao: `ABERTURA
+Bom dia! Estou falando com o responsável pela empresa?
+
+Se for outra pessoa:
+Poderia me informar quem é o responsável pela parte administrativa ou pelas decisões da empresa?
+
+Quando falar com o responsável:
+Perfeito. Prometo tomar menos de um minuto do seu tempo. Se não fizer sentido pra você, pode me interromper sem problema, tudo bem?
+(A maioria responde "pode falar".)
+
+
+ABERTURA POR SEGMENTO
+Troca a pergunta de acordo com quem você tá ligando. O objetivo é mostrar que você entende o problema antes de falar de site.
+
+Restaurante:
+Converso bastante com restaurantes que perdem cliente porque quem procura no Google não encontra nada, só o Instagram ou o perfil do iFood. Hoje vocês têm site próprio ou só usam rede social e aplicativo de entrega?
+
+Autopeças:
+Converso com autopeças que sentem falta de aparecer quando alguém pesquisa uma peça no Google, e acabam perdendo venda pra quem tem site. Hoje vocês têm site ou contam só com o Google Maps?
+
+Dentista / clínica:
+Converso com consultórios que recebem a mesma pergunta repetida no WhatsApp sobre convênio, horário e endereço, porque não tem site pra deixar isso já explicado. Hoje vocês têm site ou só o Instagram?
+
+Advogado:
+Converso com escritórios que têm dificuldade de passar credibilidade pra quem pesquisa o nome do escritório no Google antes de decidir ligar. Hoje vocês têm site institucional ou só o perfil no Instagram?
+
+Qualquer outro negócio:
+Estou entrando em contato porque ajudo pequenos negócios daqui da região a aparecerem melhor pra quem procura eles na internet. Posso tirar uma dúvida rápida? Hoje vocês têm site próprio?
+
+
+QUANDO ELE RESPONDER
+Nunca interrompe. Quanto mais ele falar, melhor.
+
+Depois que ele terminar:
+Entendi. Então hoje vocês acabam dependendo só do Instagram e do boca a boca mesmo...
+(Repete exatamente o problema que ele contou, com as palavras dele. Isso faz a pessoa sentir que foi ouvida.)
+
+
+CRIANDO CURIOSIDADE
+Não oferece reunião. Nunca.
+Interessante. Perguntei isso porque eu ajudo negócios daqui a terem um site profissional que resolve justamente essa parte de aparecer pra quem procura. Mas acho que um vídeo mostra melhor do que eu tentando explicar por telefone.
+
+
+PUXANDO PRO WHATSAPP
+Posso te enviar uma prévia de menos de um minuto mostrando como ficaria o site pra um negócio do seu segmento?
+
+Se responder sim:
+Perfeito. Esse é o seu WhatsApp mesmo?
+Vou te enviar agora. Dá uma olhada quando puder. Se fizer sentido, a gente marca uma conversa rápida de 15 minutos pra te mostrar funcionando com exemplo real do seu negócio.
+(Você não marcou reunião. Você plantou a ideia.)
+
+
+FECHAMENTO (depois da demonstração)
+Pelo que conversamos, acredito que o site resolve os pontos que você comentou: (cite os problemas específicos do cliente).
+O investimento fica em (seu valor aqui), incluindo (o que está incluso).
+(Site é entrega única, então definir se cobra fixo ou se oferece plano de manutenção mensal à parte é decisão sua.)
+
+
+FOLLOW-UP
+2 dias depois:
+Bom dia, (Nome)! Passando pra saber se conseguiu assistir ao vídeo. Separei esse material porque lembrei do que você comentou sobre (problema citado).
+
+5 dias depois:
+Bom dia, (Nome)! Passei em outro negócio do mesmo ramo essa semana e eles tinham exatamente o problema que conversamos. Me lembrei de você. Se ainda fizer sentido, me avisa que eu te mostro rapidinho.
+
+7 a 10 dias depois:
+(Nome), fiquei com uma dúvida. Você decidiu continuar como está ou ainda pretende resolver essa parte do site?
+(Essa pergunta obriga a pessoa a tomar posição.)
+
+Último contato:
+(Nome), prometo que essa é minha última mensagem. Só queria agradecer pelo tempo que conversamos. Se um dia sentir necessidade, meu contato continua o mesmo.`,
+
+presencial: `ENTRANDO NA EMPRESA
+Entre sorrindo, bem vestido, sem entrar já falando de site.
+Bom dia! Tudo bem?
+O proprietário ou responsável está por aí?
+
+Se perguntarem o motivo:
+Sou daqui da cidade mesmo, tô visitando alguns negócios da região e gostaria de conversar rapidinho com ele.
+(Nunca diga "é pra vender site".)
+
+
+QUEBRA DE GELO
+Prazer, meu nome é (seu nome). Fica tranquilo que vou tomar só uns dois minutinhos do seu tempo.
+
+
+CRIANDO CONEXÃO POR SEGMENTO
+Restaurante: A gente conversa bastante com restaurantes aqui da região e percebe que muitos ainda dependem só do Instagram ou do boca a boca pra atrair cliente novo. Como vocês fazem hoje?
+
+Autopeças: Tenho conversado com autopeças da cidade e cada uma resolve a parte de aparecer no Google de um jeito diferente. Como funciona aqui?
+
+Dentista / clínica: Imagino que boa parte das perguntas que chegam no WhatsApp de vocês seja sempre a mesma, convênio, horário, endereço. Como vocês lidam com isso hoje?
+
+Advogado: Tenho conversado com escritórios da região sobre como transmitem credibilidade pra quem pesquisa o nome do escritório antes de decidir ligar. Como funciona isso aqui?
+
+
+ESCUTAR
+Fale pouco, escute muito. Observe: tem cartão de visita simples? Placa só com telefone, sem @ do Instagram? Cardápio ou catálogo impresso desatualizado? O dono menciona só boca a boca? Tudo isso vira argumento depois.
+
+
+MOSTRAR QUE VOCÊ OUVIU
+Então hoje vocês acabam dependendo só do Instagram e de quem já conhece o negócio...
+(Repete exatamente o que ele disse, com as palavras dele.)
+
+
+APRESENTAR A SOLUÇÃO
+Foi justamente por situações assim que comecei a fazer site pra negócios pequenos daqui da região. A ideia é simplificar pra quem procura vocês na internet, sem complicar a rotina de quem trabalha.
+(Repare que não falou em "tecnologia". Falou em facilitar.)
+
+
+DEMONSTRAÇÃO RÁPIDA NO CELULAR
+Posso te mostrar uma coisa em menos de dois minutos?
+(Mostra só uma prévia simples do que o site poderia ter, focado no problema que ele comentou. Quanto menos coisa mostrar, melhor.)
+
+Restaurante: cardápio digital, botão de pedido no WhatsApp, fotos
+Autopeças: catálogo por categoria, busca rápida, contato direto
+Dentista: especialidades, convênios aceitos, agendamento
+Advogado: áreas de atuação, trajetória profissional, contato — sempre em tom sóbrio, sem promessa de resultado nem call-to-action agressivo (a OAB proíbe isso na publicidade de advogado)
+
+
+CRIANDO VALOR
+Não fale de recurso técnico. Fale da cena.
+Imagina um cliente pesquisando o nome de vocês no Google às 22h de um domingo. Se aparecer um site com endereço, horário e contato na hora, ele já resolve sozinho. Se não aparecer nada, ele desiste ou vai pro concorrente.
+
+
+PROVA SOCIAL
+Como você tá começando, não inventa cliente.
+Meu foco agora é atender negócios daqui mesmo da cidade, então o suporte é direto comigo, sem intermediário.
+
+
+CONVITE PRO WHATSAPP E FECHAMENTO DA VISITA
+Acho que um vídeo mostra melhor do que eu explicando tudo agora. Posso te enviar uma prévia de menos de um minuto mostrando como ficaria pro seu negócio?
+Vou te enviar agora. Depois que assistir, volto a falar com você pra saber o que achou.
+(Agora existe um compromisso, não só um "obrigado" na saída.)
+
+
+FOLLOW-UP
+Mesma cadência do script de ligação: 2 dias, 5 dias, 7 a 10 dias, última mensagem. Ver aba Ligação.`,
+
+whats: `PRIMEIRA ABORDAGEM FRIA
+Oi (Nome), tudo bem? Meu nome é (seu nome), sou desenvolvedor aqui de Rio Preto. Passei pelo (Empresa) e vi que vocês não têm site próprio ainda. Eu monto sites profissionais pra negócio local, queria te mostrar uma prévia. Posso te mandar?
+
+
+FOLLOW-UP DO VÍDEO
+Bom dia, (Nome)! Conseguiu assistir ao vídeo? Fiquei curioso pra saber o que você achou.
+
+Se responder que gostou:
+Que bom que curtiu! O que mais chamou sua atenção?
+(Nunca pergunta só "gostou?", pergunta o que chamou atenção. Isso gera conversa.)
+
+
+CONVITE PRA DEMONSTRAÇÃO
+Acho que vale a pena te mostrar funcionando com exemplo real do (Empresa). Em uns 15 minutos consigo simular como ficaria. Prefere amanhã de manhã ou à tarde?
+(Nunca pergunta "quando você pode". Sempre dá duas opções.)
+
+
+Versão completa com todas as objeções (preço, "já tenho site", "vou pensar") está no manual separado que você já tem salvo.`
+};
+
+let scriptsData = {...DEFAULT_SCRIPTS};
+
+async function loadScripts(){
+  try{
+    const res = await window.storage.get('scripts', false);
+    scriptsData = res && res.value ? JSON.parse(res.value) : {...DEFAULT_SCRIPTS};
+  }catch(e){
+    scriptsData = {...DEFAULT_SCRIPTS};
+  }
+  document.getElementById('scriptLigacaoText').value = scriptsData.ligacao || '';
+  document.getElementById('scriptPresencialText').value = scriptsData.presencial || '';
+  document.getElementById('scriptWhatsText').value = scriptsData.whats || '';
+}
+
+async function saveScript(name){
+  const idMap = {ligacao:'scriptLigacaoText', presencial:'scriptPresencialText', whats:'scriptWhatsText'};
+  const feedbackMap = {ligacao:'feedbackLigacao', presencial:'feedbackPresencial', whats:'feedbackWhats'};
+  const text = document.getElementById(idMap[name]).value;
+  scriptsData[name] = text;
+  const feedback = document.getElementById(feedbackMap[name]);
+  try{
+    await window.storage.set('scripts', JSON.stringify(scriptsData), false);
+    feedback.textContent = 'salvo!';
+  }catch(e){
+    feedback.textContent = 'falha ao salvar, tenta de novo';
+    feedback.style.color = 'var(--quente)';
+  }
+  setTimeout(()=>{ feedback.textContent=''; feedback.style.color='#8FBF7A'; }, 2500);
+}
+
+loadLeads();
+loadScripts();
+</script>
+</body>
+</html>
